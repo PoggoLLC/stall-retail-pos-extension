@@ -1,0 +1,17 @@
+{
+  "$schema": "https://extensions.stallpos.com/schema/v1/schema.json",
+  "id": "retail-pos",
+  "name": "Retail POS",
+  "description": "Extension for retail point-of-sale operations",
+  "keywords": ["retail", "pos", "checkout", "parked orders"],
+  "icon": "/assets/icon.png",
+  "version": "0.0.1",
+  "authors": ["Stall"],
+  "repo": "https://github.com/stall/retail-pos",
+  "homepage": "https://github.com/stallpos/retail-pos",
+  "entrypoint": {
+    "id": "sell",
+    "type": "page"
+  },
+  "offline_ready": true
+}
