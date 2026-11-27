@@ -1,7 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { useLiveQuery } from "dexie-react-hooks";
-import { local_db } from "@use-stall/core";
+import { db, useLiveQuery } from "@use-stall/host";
 import type { RuntimeProps, UnifiedOrderType } from "@use-stall/types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { format_currency, safe_to_string, to_array } from "../../utils";
@@ -20,7 +19,7 @@ const SellPage = ({ base_currency }: RuntimeProps) => {
   const parked_order = useLiveQuery(
     () =>
       parked_order_id
-        ? local_db.orders.get(parked_order_id as never)
+        ? db.orders.get(parked_order_id)
         : Promise.resolve(undefined),
     [parked_order_id],
   ) as UnifiedOrderType | undefined;

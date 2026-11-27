@@ -1,8 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { orders } from "@use-stall/core";
-import { useLiveQuery } from "dexie-react-hooks";
-import { local_db } from "@use-stall/core";
+import { db, orders, useLiveQuery } from "@use-stall/host";
 import type { RuntimeProps, UnifiedOrderType } from "@use-stall/types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { format_currency, safe_to_string } from "../../utils";
@@ -13,13 +11,13 @@ const page_transition_variants = {
   exit: { opacity: 0, x: 16 },
 };
 
-const CheckoutPage = ({ stall, base_currency }: RuntimeProps) => {
+const CheckoutPage = ({ base_currency }: RuntimeProps) => {
   const navigate = useNavigate();
   const [search_params] = useSearchParams();
   const order_id = search_params.get("order_id") ?? "";
 
   const order = useLiveQuery(
-    () => (order_id ? local_db.orders.get(order_id as never) : Promise.resolve(undefined)),
+    () => (order_id ? db.orders.get(order_id) : Promise.resolve(undefined)),
     [order_id],
   ) as UnifiedOrderType | undefined;
 
@@ -33,13 +31,9 @@ const CheckoutPage = ({ stall, base_currency }: RuntimeProps) => {
     set_error_message(null);
 
     try {
-      await orders.update({
-        sdk: stall,
-        id: order.id,
-        data: {
-          status: "completed",
-          updated_at: new Date().toISOString(),
-        },
+      await orders.update(order.id, {
+        status: "completed",
+        updated_at: new Date().toISOString(),
       });
 
       navigate(`/extensions/orders/order?id=${order.id}`);

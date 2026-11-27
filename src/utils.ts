@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { local_db } from "@use-stall/core";
+import { orders } from "@use-stall/host";
 
 export const continue_parked_order = ({ item, helpers }: any) => {
   if (!item?.id) return;
@@ -10,7 +10,7 @@ export const remove_parked_order = async ({ item }: any) => {
   if (!item?.id) return;
 
   try {
-    await local_db.orders.delete(item.id as never);
+    await orders.delete(item.id);
   } catch {
     // noop
   }
