@@ -5,7 +5,6 @@ export const LOOK_UP: ExtensionLookupGroup[] = [
   {
     id: "parked-orders",
     title: "Parked Orders",
-    description: "A list of all your parked orders",
     data_origin: "local",
     filters: [],
     sorting: {

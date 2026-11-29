@@ -29,6 +29,8 @@ declare module "*.webp" {
 }
 
 declare module "@use-stall/host" {
+  import type { ExtensionTable, PermissionAction, PermissionModule } from "@use-stall/types";
+
   type Row = Record<string, any>;
   type Writer<T = Row> = {
     get: (id: string) => Promise<T | undefined>;
@@ -68,28 +70,7 @@ declare module "@use-stall/host" {
     toCollection: () => Collection<T>;
   }
 
-  type Table =
-    | "catalog"
-    | "products"
-    | "variants"
-    | "categories"
-    | "collections"
-    | "inventory_levels"
-    | "customers"
-    | "orders"
-    | "parked_orders"
-    | "refunds"
-    | "payments"
-    | "payment_methods"
-    | "fulfillments"
-    | "fulfillment_methods"
-    | "tax_classes"
-    | "tax_rates"
-    | "register_sessions"
-    | "register_transactions"
-    | "locations";
-
-  export const db: Record<Table, ReadTable>;
+  export const db: Record<ExtensionTable, ReadTable>;
   export function useLiveQuery<T>(query: () => Promise<T> | T, deps?: unknown[]): T | undefined;
   export function useLiveQuery<T, D>(query: () => Promise<T> | T, deps: unknown[], initial: D): T | D;
   export const offline_id: () => string;
@@ -98,6 +79,49 @@ declare module "@use-stall/host" {
   export const orders: Writer;
   export const payments: Writer;
   export const fulfillments: Writer;
+  type RefundInput = {
+    order_id: string;
+    refund_type: "amount" | "line_items";
+    reason: string;
+    amount?: number;
+    line_items?: { id: string; quantity: number; restock: boolean }[];
+    allocations?: { payment_id: string; amount: number; tender_id: string }[];
+  };
+  type RefundQuote = {
+    currency: string;
+    paid: number;
+    refunded: number;
+    refundable: number;
+    amount: number;
+    lines: {
+      id: string;
+      name: string;
+      ordered: number;
+      refunded: number;
+      available: number;
+      unit: number;
+      quantity: number;
+      total: number;
+      restock: boolean;
+    }[];
+    allocations: {
+      payment_id: string;
+      name: string;
+      logo: string;
+      currency: string;
+      route: "provider" | "manual";
+      tender_id: string;
+      amount: number;
+      value: number;
+      refundable: number;
+    }[];
+    tenders: { id: string; title: string; logo: string }[];
+    issues: string[];
+  };
+  export const refunds: {
+    quote: (input: RefundInput) => Promise<RefundQuote>;
+    create: (input: RefundInput) => Promise<Row>;
+  };
   export const register: {
     active: () => Promise<Row | null>;
     record: (input: {
@@ -122,5 +146,5 @@ declare module "@use-stall/host" {
     currency: () => string;
     rates: () => Record<string, number>;
   };
-  export const can: (module: string, action: "create" | "read" | "update" | "delete") => Promise<boolean>;
+  export const can: (module: PermissionModule, action: PermissionAction) => Promise<boolean>;
 }

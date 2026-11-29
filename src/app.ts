@@ -6,19 +6,16 @@ const app: StallExtension = {
     {
       index: true,
       id: "sell",
-      title: "Sell",
-      description: "Main Sell Page",
       ui: "sell_page",
     },
     {
       index: false,
       id: "checkout",
-      title: "Checkout",
-      description: "Checkout Page",
       ui: "checkout_page",
     },
   ],
   lookup: LOOK_UP,
+  handlers: {},
 };
 
 export default app;
