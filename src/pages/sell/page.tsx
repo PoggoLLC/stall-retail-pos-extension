@@ -70,9 +70,12 @@ const SellPage = ({ base_currency }: RuntimeProps) => {
                 Sales are recorded against the cash drawer, so this device needs an open register session.
               </p>
             </div>
-            <Button variant="outline" onClick={() => navigate(-1)}>
-              Go back
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" onClick={() => navigate(-1)}>
+                Go back
+              </Button>
+              <Button onClick={() => navigate("/register-sessions")}>Open register</Button>
+            </div>
           </React.Fragment>
         )}
       </div>
