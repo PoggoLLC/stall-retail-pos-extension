@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pages"],
+  "properties": {
+    "pages": { "type": "array", "maxItems": 20, "items": { "$ref": "./page.json" } }
+  }
+}

@@ -1,61 +1,45 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { orders } from "@use-stall/host";
+import type { ExtensionLookupActionArgs, ExtensionLookupFetchArgs } from "@use-stall/types";
+import { toast } from "sonner";
+import { count, gross } from "./lib/cart";
+import { carts, resume } from "./data/carts";
+import { abandon } from "./data/checkout";
 
-export const continue_parked_order = ({ item, helpers }: any) => {
+const SELL = "/extensions/retail-pos/sell";
+
+export const parked_rows = async ({ search_query }: ExtensionLookupFetchArgs) => {
+  const term = search_query.trim().toLowerCase();
+  const rows = await carts().where((row) => row.parked).toArray();
+  return rows
+    .map((row) => ({
+      id: row.id,
+      image: "",
+      name: row.customer.name || "Guest",
+      summary: `${count(row)} items${row.note ? ` · ${row.note}` : ""}`,
+      total: gross(row),
+      currency: row.currency,
+      parked_at: row.parked_at,
+    }))
+    .filter((row) => !term || `${row.name} ${row.summary}`.toLowerCase().includes(term))
+    .sort((a, b) => b.parked_at.localeCompare(a.parked_at));
+};
+
+export const resume_parked = async ({ item, helpers }: ExtensionLookupActionArgs) => {
   if (!item?.id) return;
-  helpers.navigate(`/extensions/retail-pos/sell?parked_order_id=${item.id}`);
+  try {
+    await resume(item.id);
+    helpers.navigate(SELL);
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : "Couldn't resume this cart");
+  }
 };
 
-export const remove_parked_order = async ({ item }: any) => {
+export const remove_parked = async ({ item }: ExtensionLookupActionArgs) => {
   if (!item?.id) return;
-
+  const cart = await carts().get(item.id);
+  if (!cart) return;
   try {
-    await orders.delete(item.id);
-  } catch {
-    // noop
+    await abandon(cart);
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : "Couldn't remove this cart");
   }
-};
-
-export const safe_to_string = (value: unknown): string => {
-  if (value === null || value === undefined) return "-";
-  const output = String(value).trim();
-  return output.length > 0 ? output : "-";
-};
-
-export const safe_to_number = (value: unknown): number => {
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return value;
-  }
-
-  if (typeof value === "string") {
-    const normalized = value.replace(/,/g, "").trim();
-    if (!normalized) return 0;
-    const parsed = Number(normalized);
-    return Number.isFinite(parsed) ? parsed : 0;
-  }
-
-  return 0;
-};
-
-export const format_currency = (
-  value: unknown,
-  currency = "USD",
-  locale = "en-US",
-): string => {
-  const amount = safe_to_number(value);
-
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: currency.toUpperCase(),
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `${amount.toFixed(2)} ${currency.toUpperCase()}`;
-  }
-};
-
-export const to_array = <T>(value: unknown): T[] => {
-  return Array.isArray(value) ? (value as T[]) : [];
 };

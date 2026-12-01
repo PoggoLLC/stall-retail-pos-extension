@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "locked": { "type": "boolean" },
+    "view": { "type": "string", "enum": ["grid", "list"] },
+    "tiles": { "type": "array", "maxItems": 100, "items": { "$ref": "./tile.json" } }
+  }
+}

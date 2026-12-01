@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "position", "type"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "position": { "type": "integer", "minimum": 0, "maximum": 999 },
+    "type": { "type": "string", "enum": ["product", "category", "collection", "action", "custom"] },
+    "ref_id": { "type": "string", "maxLength": 128 },
+    "label": { "type": "string", "maxLength": 60 },
+    "color": { "type": "string", "maxLength": 32 },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "src"],
+      "properties": {
+        "type": { "type": "string", "enum": ["icon", "image"] },
+        "src": { "type": "string", "maxLength": 512 }
+      }
+    }
+  }
+}

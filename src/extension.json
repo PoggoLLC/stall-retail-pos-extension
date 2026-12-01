@@ -9,7 +9,8 @@
     "parked orders"
   ],
   "icon": "/assets/icon.png",
-  "version": "0.0.4",
+  "color": "#403D39",
+  "version": "0.0.5",
   "authors": [
     "Stall"
   ],
@@ -18,28 +19,23 @@
     "type": "page"
   },
   "scopes": [
-    "orders:write"
+    "catalog",
+    "categories",
+    "collections",
+    "customers:write",
+    "orders:write",
+    "payments:write",
+    "payment_methods",
+    "fulfillments:write",
+    "fulfillment_methods",
+    "taxes",
+    "register_sessions:write"
   ],
   "widgets": [
     {
-      "id": "sale",
-      "title": "Start sale",
-      "icon": "StBasketAdd",
-      "type": "action",
-      "configs": {
-        "value_handler": "",
-        "badge_handler": "",
-        "required_permission": "orders:create",
-        "on_click": {
-          "type": "navigate",
-          "value": "/sell"
-        }
-      }
-    },
-    {
       "id": "new",
       "title": "New order",
-      "icon": "StNoteAdd",
+      "icon": "StPosCashier",
       "type": "action",
       "configs": {
         "value_handler": "",
@@ -51,5 +47,54 @@
         }
       }
     }
-  ]
+  ],
+  "endpoints": {
+    "tiles": {
+      "url": "https://api.usestall.com/v1/extensions/retail-pos",
+      "paths": [
+        {
+          "method": "GET",
+          "path": "/tiles",
+          "schema": {
+            "response": {
+              "$ref": "./schemas/layout.json"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/tiles",
+          "schema": {
+            "body": {
+              "$ref": "./schemas/pages.json"
+            },
+            "response": {
+              "$ref": "./schemas/layout.json"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/tiles/global",
+          "schema": {
+            "body": {
+              "$ref": "./schemas/pages.json"
+            },
+            "response": {
+              "$ref": "./schemas/layout.json"
+            }
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/tiles",
+          "schema": {
+            "response": {
+              "$ref": "./schemas/layout.json"
+            }
+          }
+        }
+      ]
+    }
+  }
 }

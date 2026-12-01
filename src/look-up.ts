@@ -1,47 +1,48 @@
 import type { ExtensionLookupGroup } from "@use-stall/types";
-import { continue_parked_order, remove_parked_order } from "./utils";
+import { parked_rows, remove_parked, resume_parked } from "./utils";
 
 export const LOOK_UP: ExtensionLookupGroup[] = [
   {
-    id: "parked-orders",
-    title: "Parked Orders",
-    data_origin: "local",
+    id: "parked",
+    title: "Parked carts",
+    data_origin: "remote",
+    source: "parked",
+    fetch: parked_rows,
     filters: [],
     sorting: {
-      key: "created_at",
+      key: "parked_at",
       order: "desc",
     },
-    source: "parked_orders",
     keys: {
       id: "id",
-      image: "profile",
+      image: "image",
       fallback: "./assets/icon.png",
       title: {
-        value: "{{metadata.customer.customer_name}}",
+        value: "{{name}}",
         format: "string",
         className: "capitalize",
       },
       description: {
-        value: "{{total}}",
-        format: "price",
+        value: "{{summary}}",
+        format: "string",
       },
       right: {
-        value: "{{created_at}}",
-        format: "date",
+        value: "{{total}}",
+        format: "price",
       },
     },
     actions: [
       {
-        id: "continue-parked-order",
-        label: "Continue",
+        id: "resume",
+        label: "Resume",
         close_on_complete: true,
-        run: continue_parked_order,
+        run: resume_parked,
       },
       {
-        id: "remove-parked-order",
+        id: "delete",
         label: "Delete",
-        close_on_complete: true,
-        run: remove_parked_order,
+        close_on_complete: false,
+        run: remove_parked,
       },
     ],
   },
