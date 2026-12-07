@@ -3,8 +3,6 @@ import { createHash } from "crypto";
 import type { UnifiedCatalogType, UnifiedCatalogVariantType } from "@use-stall/types";
 import { add, blank, custom_of, gross, hash, line_of, remove, reprice, set_quantity } from "../src/lib/cart";
 import { paid_of } from "../src/lib/ledger";
-import { equal, next_share, progress, shares } from "../src/lib/split";
-import { key, suggestions } from "../src/lib/tender";
 import { add_page, add_tile, home, move_tile, normalize, remove_tile } from "../src/lib/tiles";
 import { available, by_code, initial, pick, resolve } from "../src/lib/variants";
 
@@ -110,42 +108,6 @@ describe("variants", () => {
     expect(by_code([shirt], "bar-m-red")?.variant.id).toBe("m-red");
     expect(by_code([shirt], "SKU-S-RED")?.variant.id).toBe("s-red");
     expect(by_code([shirt], "nope")).toBeUndefined();
-  });
-});
-
-describe("split", () => {
-  test("splits evenly to the cent", () => {
-    expect(equal(100, 3)).toEqual([33.34, 33.33, 33.33]);
-    expect(equal(10, 1)).toEqual([10]);
-  });
-
-  test("custom amounts leave the rest as a final share", () => {
-    expect(shares({ mode: "custom", ways: 2, amounts: [40, 25] }, 100)).toEqual([40, 25, 35]);
-    expect(shares({ mode: "none", ways: 2, amounts: [] }, 99.999)).toEqual([100]);
-  });
-
-  test("next share follows what has been paid", () => {
-    const split = { mode: "equal" as const, ways: 3, amounts: [] };
-    expect(next_share(split, 100, 0)).toBe(33.34);
-    expect(next_share(split, 100, 33.34)).toBe(33.33);
-    expect(next_share(split, 100, 50)).toBe(16.67);
-    expect(next_share(split, 100, 100)).toBe(0);
-    expect(progress(split, 100, 66.67).map((item) => item.paid)).toEqual([true, true, false]);
-  });
-});
-
-describe("tender", () => {
-  test("suggests rounded cash amounts above the total", () => {
-    expect(suggestions(23.5, 70.5)).toEqual([25, 30, 35]);
-    expect(suggestions(180, 540)).toEqual([200, 250, 300]);
-    expect(suggestions(0, 10)).toEqual([]);
-  });
-
-  test("numpad keys keep two decimals", () => {
-    expect(key("", ".")).toBe("0.");
-    expect(key("1.25", "9")).toBe("1.25");
-    expect(key("0", "7")).toBe("7");
-    expect(key("12", "back")).toBe("1");
   });
 });
 

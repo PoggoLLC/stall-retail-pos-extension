@@ -24,6 +24,6 @@ Sell from the catalog, take one or several payments, and keep tiles in sync acro
 bun install
 bun run test
 bun run dev
+bun run check
 bun run build
-bun run types
 ```

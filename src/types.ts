@@ -38,12 +38,6 @@ export type Line = {
   note: string;
 };
 
-export type Split = {
-  mode: "none" | "equal" | "custom";
-  ways: number;
-  amounts: number[];
-};
-
 export type Delivery = {
   method_id: string;
   quote_id: string;
@@ -65,7 +59,6 @@ export type Cart = {
   customer: Customer;
   note: string;
   delivery: Delivery;
-  split: Split;
   ordered: boolean;
   parked: boolean;
   parked_at: string;

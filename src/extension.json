@@ -1,4 +1,5 @@
 {
+  "$schema": "../node_modules/@use-stall/extensions/schema/extension.schema.json",
   "id": "retail-pos",
   "name": "Retail POS",
   "description": "Extension for retail point-of-sale operations",
@@ -10,7 +11,8 @@
   ],
   "icon": "/assets/icon.png",
   "color": "#403D39",
-  "version": "0.0.6",
+  "version": "0.0.7",
+  "host": "2026-12",
   "authors": [
     "Stall"
   ],
@@ -25,17 +27,15 @@
     "customers:write",
     "orders:write",
     "payments:write",
-    "payment_methods",
     "fulfillments:write",
     "fulfillment_methods",
-    "taxes",
-    "register_sessions:write"
+    "taxes"
   ],
   "widgets": [
     {
       "id": "new",
       "title": "New order",
-      "icon": "StPosCashier",
+      "icon": "",
       "type": "action",
       "configs": {
         "value_handler": "",

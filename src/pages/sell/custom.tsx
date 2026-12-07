@@ -1,11 +1,13 @@
 import React from "react";
-import { offline_id } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import { Button, Input, Label, Switch } from "@use-stall/ui";
 import { add, custom_of } from "../../lib/cart";
 import { money } from "../../lib/money";
 import { mutate, rate_of } from "../../data/carts";
 import Side from "../../components/side";
 import { editable } from "./actions";
+
+const { offline_id } = host;
 
 type Props = { currency: string; close: () => void };
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { session } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import {
   Button,
   DropdownMenu,
@@ -21,6 +21,8 @@ import { useTotals } from "../../data/totals";
 import Thumb from "../../components/thumb";
 import { useSell } from "../../state";
 
+const { session } = host;
+
 type Props = {
   cart: Cart | undefined;
   locked: boolean;
@@ -41,7 +43,7 @@ const CartPanel = ({ cart, locked }: Props) => {
   const totals = useTotals(cart);
   const [clearing, set_clearing] = React.useState(false);
   const lines = cart?.lines ?? [];
-  const currency = cart?.currency || session.currency();
+  const currency = cart?.currency || session.active_currency();
   const currencies = [session.currency(), ...Object.keys(session.rates())].filter(
     (code, index, list) => code && list.indexOf(code) === index,
   );

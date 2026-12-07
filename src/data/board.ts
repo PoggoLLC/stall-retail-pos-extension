@@ -1,7 +1,9 @@
 import React from "react";
-import { endpoints, store, useLiveQuery } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import type { Board, Layout, Page } from "../types";
 import { normalize } from "../lib/tiles";
+
+const { endpoints, store, useLiveQuery } = host;
 
 const KEY = "layout";
 

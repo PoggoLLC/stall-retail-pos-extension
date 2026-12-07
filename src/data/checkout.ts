@@ -1,17 +1,6 @@
-import {
-  db,
-  fulfillments,
-  offline_id,
-  orders,
-  payments,
-  register,
-  session,
-  taxes,
-} from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import type {
   FrontendFulfillmentMethodType,
-  FrontendPaymentMethodType,
-  HostChargeResult,
   UnifiedOrderType,
   UnifiedPaymentCollectionType,
 } from "@use-stall/types";
@@ -21,6 +10,8 @@ import { hash } from "../lib/cart";
 import { ids_of, sales } from "../lib/ledger";
 import { build, fulfillment, line_items, tax_input } from "../lib/order";
 import { discard, mutate } from "./carts";
+
+const { db, fulfillments, orders, session, taxes } = host;
 
 export const find_order = async (cart_id: string) =>
   ((await db.orders.get(cart_id)) ??
@@ -78,70 +69,4 @@ export const abandon = async (cart: Cart) => {
     if (order) await orders.delete(order.id).catch(() => undefined);
   }
   await discard(cart.id);
-};
-
-export type Charge = {
-  order: UnifiedOrderType;
-  method: FrontendPaymentMethodType;
-  amount: number;
-  phone: string;
-  tendered: number;
-  note: string;
-};
-
-export const offline = (method: FrontendPaymentMethodType) =>
-  method.method.instant_clear && method.method.offline_support;
-
-export const charge = (input: Charge) => {
-  const cash = offline(input.method)
-    ? { tendered: Math.max(input.tendered, input.amount), change: Math.max(input.tendered - input.amount, 0) }
-    : { tendered: 0, change: 0 };
-  return payments.charge({
-    id: offline_id(),
-    order_id: input.order.id,
-    method: input.method.id,
-    amount: input.amount,
-    currency: input.order.currency,
-    phone: input.phone,
-    cash,
-    note: input.note,
-  });
-};
-
-export const record = async (
-  result: HostChargeResult,
-  method: FrontendPaymentMethodType,
-  order: UnifiedOrderType,
-) => {
-  if (result.status !== "completed") return;
-  await register
-    .record({
-      type: "sale",
-      amount: Number(result.payment.amount?.value) || 0,
-      cash: method.method.type === "cash",
-      payment_method_id: method.id,
-      payment_method_name: method.name,
-      payment_id: result.payment.id,
-      order_id: order.id,
-      note: "",
-    })
-    .catch(() => undefined);
-};
-
-const wait = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => {
-      clearTimeout(timer);
-      reject(new Error("Cancelled"));
-    });
-  });
-
-export const poll = async (id: string, signal: AbortSignal, every = 4000, limit = 75) => {
-  for (let attempt = 0; attempt < limit; attempt++) {
-    await wait(every, signal);
-    const result = await payments.verify(id).catch(() => undefined);
-    if (result && result.status !== "pending" && result.status !== "otp") return result;
-  }
-  return undefined;
 };

@@ -1,10 +1,8 @@
 import React from "react";
-import { register, scan, session, useLiveQuery } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import { Button, Sheet, SheetPanel, SheetPopup, SheetTitle } from "@use-stall/ui";
-import { StPosCashier } from "@use-stall/icons";
 import type { RuntimeProps } from "@use-stall/types";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
 import { money } from "../../lib/money";
 import { count } from "../../lib/cart";
 import { rate_of, useCart } from "../../data/carts";
@@ -23,6 +21,8 @@ import { ParkedSheet } from "./parked";
 import { ProductSheet } from "./product";
 import Toolbar from "./toolbar";
 
+const { scan, session, useLiveQuery } = host;
+
 const variants = {
   initial: { opacity: 0, x: 16 },
   animate: { opacity: 1, x: 0 },
@@ -30,56 +30,20 @@ const variants = {
 };
 
 const SellPage = ({ base_currency }: RuntimeProps) => {
-  const navigate = useNavigate();
-  const [drawer, set_drawer] = React.useState<"loading" | "open" | "closed">("loading");
   const catalog = useCatalog();
   const cart = useCart() ?? undefined;
   const { board, state } = useBoard();
   const { panel, close } = useSell();
   const totals = useTotals(cart);
-  const currency = cart?.currency || session.currency() || base_currency;
+  const currency = cart?.currency || session.active_currency() || base_currency;
   const rate = rate_of(currency);
   const blocked = useLiveQuery(() => (cart?.ordered ? locked(cart.id) : false), [cart?.id, cart?.ordered], false);
   const products = React.useRef(catalog.products);
   products.current = catalog.products;
 
-  React.useEffect(() => {
-    register
-      .active()
-      .then((row) => set_drawer(row ? "open" : "closed"))
-      .catch(() => set_drawer("closed"));
-  }, []);
-
   React.useEffect(() => scan.on((code) => add_code(code, products.current)), []);
 
   React.useEffect(() => () => useSell.getState().set_draft(null), []);
-
-  if (drawer !== "open")
-    return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-4 p-5 text-center">
-        {drawer === "loading" ? (
-          <p className="text-sm text-muted-foreground">Checking the register…</p>
-        ) : (
-          <React.Fragment>
-            <div className="flex size-14 items-center justify-center rounded-full bg-muted">
-              <StPosCashier size={26} color="currentColor" />
-            </div>
-            <div className="grid gap-1">
-              <h1 className="text-lg font-semibold">Open the register first</h1>
-              <p className="max-w-sm text-sm text-muted-foreground">
-                Sales are recorded against the cash drawer, so this device needs an open register session.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={() => navigate(-1)}>
-                Go back
-              </Button>
-              <Button onClick={() => navigate("/register-sessions")}>Open register</Button>
-            </div>
-          </React.Fragment>
-        )}
-      </div>
-    );
 
   const product = panel.kind === "product" ? catalog.products.find((item) => item.id === panel.id) : undefined;
 

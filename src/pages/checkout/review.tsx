@@ -1,14 +1,14 @@
 import React from "react";
-import { fulfillments, session } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import { Button, Input, Label, cn } from "@use-stall/ui";
-import { StAdd, StDeleteIcon2 } from "@use-stall/icons";
 import type { FrontendFulfillmentMethodType, UnifiedFulfillmentQuote } from "@use-stall/types";
 import { toast } from "sonner";
-import type { Cart, Split } from "../../types";
+import type { Cart } from "../../types";
 import { ADDRESS, NO_DELIVERY } from "../../lib/cart";
 import { money, round } from "../../lib/money";
-import { shares } from "../../lib/split";
 import { mutate } from "../../data/carts";
+
+const { fulfillments, session } = host;
 
 type Totals = { subtotal: number; tax: number; total: number; ready: boolean };
 
@@ -41,8 +41,6 @@ const Choice = ({ active, title, sub, press }: { active: boolean; title: string;
   </button>
 );
 
-const set_split = (split: Split) => mutate((row) => ({ ...row, split }));
-
 const Review = ({ cart, methods, totals, busy, next }: Props) => {
   const method = methods.find((item) => item.id === cart.delivery.method_id);
   const [quotes, set_quotes] = React.useState<UnifiedFulfillmentQuote[]>([]);
@@ -53,11 +51,7 @@ const Review = ({ cart, methods, totals, busy, next }: Props) => {
   const address_ok = !needs_address || (address.address_1.trim() && address.city.trim() && address.country_code.trim());
   const quote_ok = !needs_quote || !!cart.delivery.quote_id;
   const customer_ok = !needs_address || !!cart.customer.id;
-  const split = cart.split;
-  const parts = shares(split, totals.total);
-  const custom_sum = round(split.amounts.reduce((sum, value) => sum + value, 0));
-  const split_ok = split.mode !== "custom" || custom_sum <= totals.total + 0.005;
-  const ready = totals.ready && address_ok && quote_ok && customer_ok && split_ok;
+  const ready = totals.ready && address_ok && quote_ok && customer_ok;
 
   const choose = (id: string) => {
     set_quotes([]);
@@ -182,88 +176,6 @@ const Review = ({ cart, methods, totals, busy, next }: Props) => {
                 ))}
               </div>
             )}
-          </div>
-        )}
-      </section>
-
-      <section className="grid gap-3">
-        <h2 className="text-sm font-semibold">Payment</h2>
-        <div className="grid grid-cols-3 gap-2">
-          <Choice active={split.mode === "none"} title="One payment" sub="" press={() => void set_split({ ...split, mode: "none" })} />
-          <Choice active={split.mode === "equal"} title="Split evenly" sub="" press={() => void set_split({ ...split, mode: "equal" })} />
-          <Choice active={split.mode === "custom"} title="Custom split" sub="" press={() => void set_split({ ...split, mode: "custom" })} />
-        </div>
-
-        {split.mode === "equal" && (
-          <div className="flex items-center justify-between rounded-2xl border border-border p-3">
-            <span className="text-sm">Ways</span>
-            <div className="flex items-center gap-3">
-              <Button
-                variant="outline"
-                size="icon-sm"
-                disabled={split.ways <= 2}
-                onClick={() => void set_split({ ...split, ways: split.ways - 1 })}
-              >
-                −
-              </Button>
-              <span className="w-6 text-center font-semibold tabular-nums">{split.ways}</span>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                disabled={split.ways >= 20}
-                onClick={() => void set_split({ ...split, ways: split.ways + 1 })}
-              >
-                +
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {split.mode === "custom" && (
-          <div className="grid gap-2 rounded-2xl border border-border p-3">
-            {split.amounts.map((value, index) => (
-              <div key={`${index}:${value}`} className="flex items-center gap-2">
-                <span className="w-16 text-xs text-muted-foreground">Part {index + 1}</span>
-                <Input
-                  inputMode="decimal"
-                  defaultValue={value ? String(value) : ""}
-                  onBlur={(event) => {
-                    const amounts = [...split.amounts];
-                    amounts[index] = round(Math.max(Number(event.target.value) || 0, 0));
-                    void set_split({ ...split, amounts });
-                  }}
-                  className="tabular-nums"
-                />
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Remove part"
-                  onClick={() => void set_split({ ...split, amounts: split.amounts.filter((_, at) => at !== index) })}
-                >
-                  <StDeleteIcon2 size={14} color="currentColor" />
-                </Button>
-              </div>
-            ))}
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={split.amounts.length >= 19}
-              onClick={() => void set_split({ ...split, amounts: [...split.amounts, 0] })}
-            >
-              <StAdd size={14} color="currentColor" />
-              Add part
-            </Button>
-            {!split_ok && <p className="text-xs text-destructive">The parts add up to more than the total.</p>}
-          </div>
-        )}
-
-        {split.mode !== "none" && totals.ready && (
-          <div className="flex flex-wrap gap-2">
-            {parts.map((value, index) => (
-              <span key={index} className="rounded-full bg-muted px-3 py-1 text-xs font-medium tabular-nums">
-                {money(value, cart.currency)}
-              </span>
-            ))}
           </div>
         )}
       </section>

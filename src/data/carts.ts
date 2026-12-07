@@ -1,6 +1,8 @@
-import { offline_id, session, store, useLiveQuery } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import type { Cart } from "../types";
 import { blank, reprice } from "../lib/cart";
+
+const { offline_id, session, store, useLiveQuery } = host;
 
 export const carts = () => store.collection<Cart>("carts");
 
@@ -9,7 +11,7 @@ export const rate_of = (currency: string) => {
   return !currency || currency === base ? 1 : (session.rates()[currency] ?? 1);
 };
 
-const fresh = () => blank(offline_id(), session.currency(), session.user()?.id ?? "");
+const fresh = () => blank(offline_id(), session.active_currency(), session.user()?.id ?? "");
 
 export const active = async () => {
   const rows = await carts().where((row) => !row.parked).toArray();

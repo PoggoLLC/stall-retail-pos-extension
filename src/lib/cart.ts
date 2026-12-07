@@ -1,7 +1,6 @@
 import type { UnifiedCatalogType, UnifiedCatalogVariantType, UnifiedCustomerAddressType } from "@use-stall/types";
 import type { Cart, Customer, Delivery, Line } from "../types";
 import { convert, round } from "./money";
-import { NO_SPLIT } from "./split";
 
 export const ADDRESS: UnifiedCustomerAddressType = {
   address_name: "",
@@ -30,7 +29,6 @@ export const blank = (id: string, currency: string, staff_id: string): Cart => {
     customer: NO_CUSTOMER,
     note: "",
     delivery: NO_DELIVERY,
-    split: NO_SPLIT,
     ordered: false,
     parked: false,
     parked_at: "",

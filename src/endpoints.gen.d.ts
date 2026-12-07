@@ -1,4 +1,4 @@
-// Generated from src/extension.json by `bun run types`. Don't edit.
+// Generated from src/extension.json by `stall-extensions types`. Don't edit.
 
 export type Layout = {
   data: {
@@ -35,7 +35,7 @@ export type Pages = {
   pages: Page[];
 };
 
-declare module "@use-stall/host" {
+declare module "@use-stall/extensions" {
   interface Endpoints {
     tiles: {
       get(path: "/tiles"): Promise<Layout>;
@@ -45,3 +45,5 @@ declare module "@use-stall/host" {
     };
   }
 }
+
+export {};

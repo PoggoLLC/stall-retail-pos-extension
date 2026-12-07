@@ -1,5 +1,5 @@
 import React from "react";
-import { offline_id } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import {
   Button,
   Dialog,
@@ -22,6 +22,8 @@ import Glyph from "../../components/glyph";
 import Thumb from "../../components/thumb";
 import { ACTIONS, find, lock_page, remove_page, rename_page, view_page } from "../../lib/tiles";
 import type { Page, Tile, TileType } from "../../types";
+
+const { offline_id } = host;
 
 type Draft = Omit<Tile, "position">;
 

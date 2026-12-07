@@ -1,5 +1,5 @@
 import React from "react";
-import { db } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import { Button, Input, Label, Textarea } from "@use-stall/ui";
 import { StAdd, StMinus } from "@use-stall/icons";
 import type { UnifiedCatalogType } from "@use-stall/types";
@@ -10,6 +10,8 @@ import { money } from "../../lib/money";
 import { mutate } from "../../data/carts";
 import Side from "../../components/side";
 import Thumb from "../../components/thumb";
+
+const { db } = host;
 
 type Props = { cart: Cart | undefined; id: string; close: () => void };
 

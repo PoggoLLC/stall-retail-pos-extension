@@ -1,5 +1,5 @@
 import React from "react";
-import { customers, db, offline_id, useLiveQuery } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import { Button, Input, Label, ScrollArea } from "@use-stall/ui";
 import { StUserAdd } from "@use-stall/icons";
 import type { UnifiedCustomerType } from "@use-stall/types";
@@ -8,6 +8,8 @@ import { ADDRESS } from "../../lib/cart";
 import { mutate } from "../../data/carts";
 import Side from "../../components/side";
 import Thumb from "../../components/thumb";
+
+const { customers, db, offline_id, useLiveQuery } = host;
 
 const name_of = (row: UnifiedCustomerType) =>
   [row.first_name, row.last_name].filter(Boolean).join(" ") || row.company_name || row.email || row.phone || "Customer";

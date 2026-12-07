@@ -1,5 +1,5 @@
 import React from "react";
-import { can } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import {
   Button,
   DropdownMenu,
@@ -18,6 +18,8 @@ import { reset, save } from "../../data/board";
 import { useSell } from "../../state";
 import type { Board } from "../../types";
 import { scan_once } from "./actions";
+
+const { can } = host;
 
 const MotionButton = motion.create(Button);
 

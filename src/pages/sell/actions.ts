@@ -1,4 +1,4 @@
-import { scan } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import type { UnifiedCatalogType, UnifiedCatalogVariantType } from "@use-stall/types";
 import { toast } from "sonner";
 import { add, line_of } from "../../lib/cart";
@@ -8,6 +8,8 @@ import { shown } from "../../data/catalog";
 import { locked } from "../../data/checkout";
 import { useSell } from "../../state";
 import type { Action } from "../../types";
+
+const { scan } = host;
 
 const message = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong");
 

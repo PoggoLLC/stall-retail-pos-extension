@@ -1,5 +1,7 @@
-import { db, useLiveQuery } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import type { UnifiedCatalogType, UnifiedCategoryType, UnifiedCollectionType } from "@use-stall/types";
+
+const { db, useLiveQuery } = host;
 
 export type Catalog = {
   products: UnifiedCatalogType[];
